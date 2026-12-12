@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "426071757408",
+    "project_id": "rcglorypro",
+    "storage_bucket": "rcglorypro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426071757408:android:31b61870c839ceecbae905",
+        "android_client_info": {
+          "package_name": "com.rcglory.riduancodex"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbfTMp-ez4PebtxeyqReFykr4lWzLRRFc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

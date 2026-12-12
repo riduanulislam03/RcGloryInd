@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC Glory Pro — Force Update Admin Panel</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'glow-gold': '0 0 24px -4px rgba(245, 158, 11, 0.45)',
+            'glow-emerald': '0 0 24px -4px rgba(16, 185, 129, 0.4)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.08), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(30, 41, 59, 0.5), transparent 55%);
+      min-height: 100vh;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Remove number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 0. AUTH CHECKING SPLASH SCREEN (Prevents dashboard flash on load)     -->
+  <!-- ===================================================================== -->
+  <div id="auth-loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070b14] p-6">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 shadow-glow-gold flex items-center justify-center mb-4 animate-pulse">
+      <svg class="w-8 h-8 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75L14.75 10" />
+      </svg>
+    </div>
+    <p class="text-base font-extrabold text-white tracking-tight">RC Glory <span class="text-amber-400">Pro</span></p>
+    <p class="text-xs text-slate-400 mt-1.5 font-mono">Checking admin session...</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. DEDICATED FULL-SCREEN LOGIN PAGE (Visible only when signed out)    -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="hidden min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 sm:px-6">
+    <div class="w-full max-w-md">
+      <!-- Brand Header -->
+      <div class="text-center mb-6">
+        <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 shadow-glow-gold flex items-center justify-center mb-4">
+          <svg class="w-9 h-9 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75L14.75 10" />
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          RC Glory <span class="text-amber-400">Pro</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+          Force Update Control Center &bull; Admin Login
+        </p>
+      </div>
+
+      <!-- Login Card -->
+      <div class="rounded-2xl sm:rounded-3xl border border-slate-800 bg-slate-900/85 backdrop-blur-xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 via-amber-300 to-emerald-400"></div>
+
+        <div class="mb-6">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold mb-2">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Protected Admin Access
+          </div>
+          <h2 class="text-lg font-bold text-white">Sign in to continue</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Enter your Firebase Admin email and password to manage app updates.
+          </p>
+        </div>
+
+        <form id="auth-form" class="space-y-4">
+          <div>
+            <label for="auth-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Admin Email</label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@rcglorypro.com"
+              class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+            />
+          </div>
+
+          <div>
+            <label for="auth-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <input
+                id="auth-password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-4 py-3 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+              />
+              <button
+                id="btn-toggle-password"
+                type="button"
+                aria-label="Toggle password visibility"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-amber-300 transition cursor-pointer"
+              >
+                <svg id="icon-eye-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="icon-eye-closed" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Auth Error Banner -->
+          <div id="auth-error-box" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-300 font-medium leading-relaxed"></div>
+
+          <button
+            id="btn-signin"
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 hover:brightness-110 active:scale-[0.99] text-slate-950 shadow-glow-gold transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg id="btn-signin-spinner" class="hidden w-4 h-4 animate-spin text-slate-950" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="btn-signin-text">Sign In to Admin Panel</span>
+          </button>
+        </form>
+
+        <!-- Footer Config Shortcut -->
+        <div class="mt-6 pt-4 border-t border-slate-800/90 flex items-center justify-between gap-2 text-xs">
+          <span class="font-mono text-slate-500 truncate">
+            project: <span id="login-project-id" class="text-slate-300">rcglorypro</span>
+          </span>
+          <button
+            id="btn-login-config"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Firebase Config</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. PROTECTED ADMIN DASHBOARD (Only visible AFTER successful login)    -->
+  <!-- ===================================================================== -->
+  <div id="admin-dashboard" class="hidden min-h-screen flex flex-col">
+
+    <!-- Responsive Top Header Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+          <!-- Brand Emblem & Title -->
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 shadow-glow-gold shrink-0">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75L14.75 10" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
+                    RC Glory <span class="text-amber-400">Pro</span>
+                  </h1>
+                  <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    ADMIN
+                  </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-400 font-mono truncate">
+                  <span id="header-project-id" class="text-slate-200">rcglorypro</span>
+                  <span class="text-slate-600 mx-1">&bull;</span>
+                  <span class="text-emerald-400/90">RTDB: app_config/update</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Mobile Quick Sign Out Button -->
+            <button
+              id="btn-mobile-signout"
+              type="button"
+              class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 active:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition cursor-pointer shrink-0"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>Logout</span>
+            </button>
+          </div>
+
+          <!-- Live Status Badge + Action Controls -->
+          <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5">
+            <!-- Live Realtime DB Force Update Status Badge -->
+            <div id="live-status-badge" class="flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/90 text-[11px] sm:text-xs font-bold tracking-wide transition-all">
+              <span id="live-status-dot" class="relative flex h-2.5 w-2.5 shrink-0">
+                <span id="live-status-ping" class="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
+                <span id="live-status-core" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500"></span>
+              </span>
+              <span id="live-status-text" class="text-slate-300 truncate">CONNECTING...</span>
+            </div>
+
+            <!-- Config Settings Toggle Button -->
+            <button
+              id="btn-toggle-config"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/80 transition cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Config</span>
+            </button>
+
+            <!-- Desktop Admin Email & Sign Out -->
+            <div class="hidden sm:flex items-center gap-2">
+              <span id="header-admin-email" class="hidden md:inline-block text-xs font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 rounded-xl max-w-[180px] truncate"></span>
+              <button
+                id="btn-header-signout"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+
+      <!-- Mobile-Only App Navigation Tabs (Hidden on Desktop lg+) -->
+      <div class="lg:hidden grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-lg">
+        <button
+          id="tab-btn-editor"
+          type="button"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-glow-gold transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span>Update Settings</span>
+        </button>
+        <button
+          id="tab-btn-preview"
+          type="button"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>App Preview</span>
+        </button>
+      </div>
+
+      <!-- Main 2-Column Workspace (Tabbed on Mobile, Side-by-Side on Desktop) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Force Update Configuration Form -->
+        <section id="panel-editor" class="lg:col-span-7 space-y-5">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur-md p-4 sm:p-6 shadow-xl">
+
+            <!-- Card Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-800">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Force Update Configuration</h2>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Target APK: <span class="font-mono text-slate-300">com.rcglory.riduancodex</span>
+                </p>
+              </div>
+              <span id="last-synced-label" class="text-[11px] font-mono text-slate-400 bg-slate-950/70 border border-slate-800 px-2.5 py-1 rounded-lg">
+                Syncing...
+              </span>
+            </div>
+
+            <form id="update-form" class="space-y-5">
+
+              <!-- 1. update_enabled (boolean) 1-Click Toggle -->
+              <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-white">Mandatory Force Update</span>
+                    <code class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">update_enabled</code>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">
+                    When enabled, users on older version codes cannot dismiss the update dialog.
+                  </p>
+                </div>
+
+                <!-- Accessible Switch Toggle -->
+                <button
+                  id="field-update-enabled"
+                  type="button"
+                  role="switch"
+                  aria-checked="false"
+                  class="relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500/60 cursor-pointer"
+                  style="width: 3.25rem;"
+                >
+                  <span
+                    id="toggle-knob"
+                    class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 translate-x-0"
+                  ></span>
+                </button>
+              </div>
+
+              <!-- 2 & 3. latest_version (string) & version_code (integer) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- latest_version -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="field-latest-version" class="text-xs font-semibold text-slate-300">Latest Version Name</label>
+                    <code class="text-[10px] font-mono text-slate-500">latest_version</code>
+                  </div>
+                  <input
+                    id="field-latest-version"
+                    type="text"
+                    required
+                    placeholder="1.1.0"
+                    class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                  />
+                </div>
+
+                <!-- version_code -->
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="field-version-code" class="text-xs font-semibold text-slate-300">Version Code (Integer)</label>
+                    <code class="text-[10px] font-mono text-slate-500">version_code</code>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      id="btn-vcode-minus"
+                      type="button"
+                      aria-label="Decrease version code"
+                      class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold border border-slate-700 flex items-center justify-center transition cursor-pointer shrink-0"
+                    >
+                      &minus;
+                    </button>
+                    <input
+                      id="field-version-code"
+                      type="number"
+                      step="1"
+                      min="1"
+                      required
+                      value="2"
+                      class="w-full text-center rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2.5 text-sm font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                    />
+                    <button
+                      id="btn-vcode-plus"
+                      type="button"
+                      aria-label="Increase version code"
+                      class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold border border-slate-700 flex items-center justify-center transition cursor-pointer shrink-0"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <p id="vcode-hint" class="text-[11px] text-slate-400 mt-1.5">
+                    Triggers update on APKs with <code class="font-mono text-slate-300">versionCode &lt; 2</code>.
+                  </p>
+                </div>
+              </div>
+
+              <!-- 4. update_url (string) -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="field-update-url" class="text-xs font-semibold text-slate-300">Update Download / Telegram URL</label>
+                  <code class="text-[10px] font-mono text-slate-500">update_url</code>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="field-update-url"
+                    type="url"
+                    required
+                    placeholder="https://t.me/rcglorypro"
+                    class="flex-1 rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                  />
+                  <a
+                    id="btn-test-url"
+                    href="https://t.me/rcglorypro"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition shrink-0"
+                  >
+                    <span>Test Link</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <!-- 5. title (string) -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="field-title" class="text-xs font-semibold text-slate-300">Dialog Title</label>
+                  <code class="text-[10px] font-mono text-slate-500">title</code>
+                </div>
+                <input
+                  id="field-title"
+                  type="text"
+                  required
+                  placeholder="New Update Available"
+                  class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                />
+              </div>
+
+              <!-- 6. message (string) -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="field-message" class="text-xs font-semibold text-slate-300">Update Changelog / Instructions</label>
+                  <code class="text-[10px] font-mono text-slate-500">message</code>
+                </div>
+                <textarea
+                  id="field-message"
+                  rows="4"
+                  required
+                  placeholder="• Faster match loading & smoother UI&#10;• Fixed minor login issues&#10;• Please update to the latest version to continue using RC Glory Pro."
+                  class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition leading-relaxed"
+                ></textarea>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <button
+                  id="btn-sync-rtdb"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer disabled:opacity-60"
+                >
+                  <svg id="sync-icon" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Sync from Realtime DB</span>
+                </button>
+
+                <button
+                  id="btn-save-push"
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 hover:brightness-110 active:scale-[0.99] text-slate-950 shadow-glow-gold transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <svg id="btn-save-spinner" class="hidden w-4 h-4 animate-spin text-slate-950" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                  </svg>
+                  <span id="btn-save-text">Save &amp; Push Update</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- Collapsible Live Realtime DB JSON Payload Preview -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur-md overflow-hidden shadow-lg">
+            <button
+              id="btn-toggle-json"
+              type="button"
+              class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition cursor-pointer"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xs font-bold text-slate-200 truncate">Live Realtime DB JSON Payload Preview</span>
+                <code class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">app_config/update</code>
+              </div>
+              <svg id="json-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div id="json-preview-body" class="hidden border-t border-slate-800 bg-slate-950/90 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400 font-mono">Exact typed JSON written to Realtime DB</span>
+                <button
+                  id="btn-copy-json"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer"
+                >
+                  Copy JSON
+                </button>
+              </div>
+              <pre id="json-preview-code" class="text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Instant Android Mobile Preview Card -->
+        <aside id="panel-preview" class="hidden lg:flex lg:col-span-5 flex-col items-center lg:sticky lg:top-24">
+          <div class="w-full rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur-md p-4 sm:p-6 shadow-xl">
+
+            <!-- Preview Card Header -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Android In-App Preview</h2>
+                <p class="text-[11px] text-slate-400">Real-time simulation of RC Glory Pro</p>
+              </div>
+              <span id="preview-state-pill" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700">
+                FORCE OFF
+              </span>
+            </div>
+
+            <!-- Realistic Android Phone Mockup Frame -->
+            <div class="mx-auto w-full max-w-[300px] sm:max-w-[320px] rounded-[2.25rem] border-[6px] border-slate-800 bg-[#050811] shadow-2xl overflow-hidden relative">
+
+              <!-- Phone Top Status Bar & Punch-Hole Camera -->
+              <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[10px] font-mono text-slate-400 relative">
+                <span>12:45</span>
+                <div class="w-16 h-4 rounded-full bg-slate-950 border border-slate-800/80 absolute left-1/2 -translate-x-1/2 top-2.5"></div>
+                <span class="flex items-center gap-1">
+                  <span>5G</span>
+                  <span>98%</span>
+                </span>
+              </div>
+
+              <!-- Phone Screen Body -->
+              <div class="relative min-h-[430px] px-4 py-6 flex items-center justify-center">
+
+                <!-- Blurred Simulated App Home Background -->
+                <div class="absolute inset-0 p-4 flex flex-col gap-3 opacity-25 pointer-events-none select-none">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/40"></div>
+                    <div class="space-y-1.5 flex-1">
+                      <div class="h-2.5 w-24 rounded bg-slate-600"></div>
+                      <div class="h-2 w-16 rounded bg-slate-700"></div>
+                    </div>
+                  </div>
+                  <div class="h-24 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/60"></div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="h-20 rounded-xl bg-slate-800/80"></div>
+                    <div class="h-20 rounded-xl bg-slate-800/80"></div>
+                  </div>
+                  <div class="h-24 rounded-2xl bg-slate-800/60"></div>
+                </div>
+
+                <!-- ACTIVE STATE: Mandatory Force Update Dialog -->
+                <div id="preview-dialog-active" class="relative z-10 w-full rounded-2xl border border-amber-500/30 bg-[#0b1222]/95 backdrop-blur-xl p-5 shadow-2xl text-center">
+                  <div class="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 shadow-glow-gold flex items-center justify-center mb-3.5">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                  </div>
+
+                  <h3 id="preview-title" class="text-base font-extrabold text-white leading-snug break-words">
+                    New Update Available
+                  </h3>
+
+                  <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono text-amber-300">
+                    <span>v<span id="preview-version">1.1.0</span></span>
+                    <span class="text-amber-500/60">&bull;</span>
+                    <span>Build <span id="preview-vcode">2</span></span>
+                  </div>
+
+                  <div class="mt-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 text-left max-h-36 overflow-y-auto">
+                    <p id="preview-message" class="text-[11px] text-slate-300 whitespace-pre-line leading-relaxed break-words">
+                      • Faster match loading &amp; smoother UI
+                      • Fixed minor login issues
+                      • Please update to the latest version to continue using RC Glory Pro.
+                    </p>
+                  </div>
+
+                  <div class="mt-4">
+                    <div class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-amber-400 to-emerald-400 text-slate-950 shadow-glow-gold flex items-center justify-center gap-1.5">
+                      <span>Update Now</span>
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </div>
+                    <p id="preview-url-host" class="mt-2 text-[10px] font-mono text-slate-500 truncate">
+                      t.me/rcglorypro
+                    </p>
+                  </div>
+
+                  <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-rose-400/90">
+                    <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span>Mandatory Update &mdash; Cannot Dismiss</span>
+                  </div>
+                </div>
+
+                <!-- INACTIVE STATE: Normal App Running -->
+                <div id="preview-dialog-off" class="hidden relative z-10 w-full rounded-2xl border border-slate-800 bg-slate-900/90 backdrop-blur-md p-6 text-center">
+                  <div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 class="text-sm font-bold text-white">Force Update Disabled</h3>
+                  <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                    Users can open <span class="text-amber-300 font-semibold">RC Glory Pro</span> normally without any blocking update prompt.
+                  </p>
+                </div>
+
+              </div>
+
+              <!-- Phone Bottom Gesture Pill -->
+              <div class="pb-2.5 flex justify-center">
+                <div class="w-24 h-1 rounded-full bg-slate-700/80"></div>
+              </div>
+
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. FIREBASE WEB CONFIG MODAL (Accessible from Login & Dashboard)      -->
+  <!-- ===================================================================== -->
+  <div id="config-section" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-6 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-3xl my-auto rounded-2xl border border-slate-700/80 bg-slate-900 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Firebase Web SDK Configuration
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Pre-configured for <span class="font-mono text-amber-300">rcglorypro</span>. Overrides are saved locally in <span class="font-mono">localStorage</span>.
+          </p>
+        </div>
+        <button id="btn-close-config" type="button" class="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <!-- Quick Snippet Paste -->
+      <div class="mb-5">
+        <label for="cfg-raw-paste" class="block text-xs font-semibold text-slate-300 mb-1.5">
+          Quick Paste <span class="text-slate-500 font-normal">(Paste JSON or <code class="font-mono text-amber-300">const firebaseConfig = {...}</code> to auto-fill)</span>
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea
+            id="cfg-raw-paste"
+            rows="2"
+            placeholder="Paste firebaseConfig object or JSON here..."
+            class="flex-1 rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+          ></textarea>
+          <button
+            id="btn-parse-snippet"
+            type="button"
+            class="sm:w-36 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition cursor-pointer shrink-0"
+          >
+            Parse &amp; Fill
+          </button>
+        </div>
+      </div>
+
+      <!-- Individual Config Inputs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">apiKey</label>
+          <input id="cfg-apiKey" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">authDomain</label>
+          <input id="cfg-authDomain" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">projectId</label>
+          <input id="cfg-projectId" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">appId</label>
+          <input id="cfg-appId" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">databaseURL</label>
+          <input id="cfg-databaseURL" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">storageBucket</label>
+          <input id="cfg-storageBucket" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">messagingSenderId</label>
+          <input id="cfg-messagingSenderId" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">measurementId</label>
+          <input id="cfg-measurementId" type="text" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500" />
+        </div>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 mt-5 pt-4 border-t border-slate-800">
+        <button
+          id="btn-reset-config"
+          type="button"
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+        >
+          Reset to Default (rcglorypro)
+        </button>
+        <button
+          id="btn-save-config"
+          type="button"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-glow-gold transition cursor-pointer"
+        >
+          Save &amp; Reconnect
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE WEB SDK v10 MODULAR SCRIPT (Auth + Realtime Database)        -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    // =========================================================================
+    // 1. DEFAULT CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = "rcglorypro_firebase_web_config_v1";
+    const RTDB_PATH = "app_config/update";
+    const REQUEST_TIMEOUT_MS = 10000;
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCIazJ7dikefeISA595kZPkJxgT62EP_hY",
+      authDomain: "rcglorypro.firebaseapp.com",
+      databaseURL: "https://rcglorypro-default-rtdb.firebaseio.com",
+      projectId: "rcglorypro",
+      storageBucket: "rcglorypro.firebasestorage.app",
+      messagingSenderId: "426071757408",
+      appId: "1:426071757408:web:eee8ef4b61f06520bae905",
+      measurementId: "G-V9HEMMGNKC"
+    };
+
+    const DEFAULT_UPDATE_PAYLOAD = {
+      update_enabled: false,
+      latest_version: "1.1.0",
+      version_code: 2,
+      update_url: "https://t.me/rcglorypro",
+      title: "New Update Available",
+      message: "• Faster match loading & smoother UI\n• Fixed minor login issues\n• Please update to the latest version to continue using RC Glory Pro."
+    };
+
+    // Runtime Firebase instances & state
+    let firebaseApp = null;
+    let auth = null;
+    let rtdb = null;
+    let currentUser = null;
+    let unsubscribeAuth = null;
+    let unsubscribeRtdb = null;
+    let isUpdateEnabled = false;
+
+    // =========================================================================
+    // 2. DOM ELEMENT REFERENCES
+    // =========================================================================
+    const el = {
+      // Screens & Mobile Tabs
+      authLoadingScreen: document.getElementById("auth-loading-screen"),
+      loginScreen: document.getElementById("login-screen"),
+      loginProjectId: document.getElementById("login-project-id"),
+      btnLoginConfig: document.getElementById("btn-login-config"),
+      adminDashboard: document.getElementById("admin-dashboard"),
+      tabBtnEditor: document.getElementById("tab-btn-editor"),
+      tabBtnPreview: document.getElementById("tab-btn-preview"),
+      panelEditor: document.getElementById("panel-editor"),
+      panelPreview: document.getElementById("panel-preview"),
+
+      // Header & Live Status
+      headerProjectId: document.getElementById("header-project-id"),
+      liveStatusBadge: document.getElementById("live-status-badge"),
+      liveStatusPing: document.getElementById("live-status-ping"),
+      liveStatusCore: document.getElementById("live-status-core"),
+      liveStatusText: document.getElementById("live-status-text"),
+      lastSyncedLabel: document.getElementById("last-synced-label"),
+
+      // Toast Container
+      toastContainer: document.getElementById("toast-container"),
+
+      // Config Modal
+      btnToggleConfig: document.getElementById("btn-toggle-config"),
+      btnCloseConfig: document.getElementById("btn-close-config"),
+      configSection: document.getElementById("config-section"),
+      cfgRawPaste: document.getElementById("cfg-raw-paste"),
+      btnParseSnippet: document.getElementById("btn-parse-snippet"),
+      btnSaveConfig: document.getElementById("btn-save-config"),
+      btnResetConfig: document.getElementById("btn-reset-config"),
+      cfgApiKey: document.getElementById("cfg-apiKey"),
+      cfgAuthDomain: document.getElementById("cfg-authDomain"),
+      cfgProjectId: document.getElementById("cfg-projectId"),
+      cfgAppId: document.getElementById("cfg-appId"),
+      cfgDatabaseURL: document.getElementById("cfg-databaseURL"),
+      cfgStorageBucket: document.getElementById("cfg-storageBucket"),
+      cfgMessagingSenderId: document.getElementById("cfg-messagingSenderId"),
+      cfgMeasurementId: document.getElementById("cfg-measurementId"),
+
+      // Auth Controls
+      headerAdminEmail: document.getElementById("header-admin-email"),
+      btnHeaderSignout: document.getElementById("btn-header-signout"),
+      btnMobileSignout: document.getElementById("btn-mobile-signout"),
+      authForm: document.getElementById("auth-form"),
+      authEmail: document.getElementById("auth-email"),
+      authPassword: document.getElementById("auth-password"),
+      btnTogglePassword: document.getElementById("btn-toggle-password"),
+      iconEyeOpen: document.getElementById("icon-eye-open"),
+      iconEyeClosed: document.getElementById("icon-eye-closed"),
+      btnSignin: document.getElementById("btn-signin"),
+      btnSigninSpinner: document.getElementById("btn-signin-spinner"),
+      btnSigninText: document.getElementById("btn-signin-text"),
+      authErrorBox: document.getElementById("auth-error-box"),
+
+      // Update Form Fields
+      updateForm: document.getElementById("update-form"),
+      fieldUpdateEnabled: document.getElementById("field-update-enabled"),
+      toggleKnob: document.getElementById("toggle-knob"),
+      fieldLatestVersion: document.getElementById("field-latest-version"),
+      fieldVersionCode: document.getElementById("field-version-code"),
+      btnVcodeMinus: document.getElementById("btn-vcode-minus"),
+      btnVcodePlus: document.getElementById("btn-vcode-plus"),
+      vcodeHint: document.getElementById("vcode-hint"),
+      fieldUpdateUrl: document.getElementById("field-update-url"),
+      btnTestUrl: document.getElementById("btn-test-url"),
+      fieldTitle: document.getElementById("field-title"),
+      fieldMessage: document.getElementById("field-message"),
+      btnSyncRtdb: document.getElementById("btn-sync-rtdb"),
+      syncIcon: document.getElementById("sync-icon"),
+      btnSavePush: document.getElementById("btn-save-push"),
+      btnSaveSpinner: document.getElementById("btn-save-spinner"),
+      btnSaveText: document.getElementById("btn-save-text"),
+
+      // JSON Payload Preview
+      btnToggleJson: document.getElementById("btn-toggle-json"),
+      jsonChevron: document.getElementById("json-chevron"),
+      jsonPreviewBody: document.getElementById("json-preview-body"),
+      jsonPreviewCode: document.getElementById("json-preview-code"),
+      btnCopyJson: document.getElementById("btn-copy-json"),
+
+      // Android Mobile Preview
+      previewStatePill: document.getElementById("preview-state-pill"),
+      previewDialogActive: document.getElementById("preview-dialog-active"),
+      previewDialogOff: document.getElementById("preview-dialog-off"),
+      previewTitle: document.getElementById("preview-title"),
+      previewVersion: document.getElementById("preview-version"),
+      previewVcode: document.getElementById("preview-vcode"),
+      previewMessage: document.getElementById("preview-message"),
+      previewUrlHost: document.getElementById("preview-url-host")
+    };
+
+    // =========================================================================
+    // 3. UTILITY HELPERS (Toast, Timeout, Clipboard, Config Storage)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/40 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/40 text-rose-200",
+        warning: "bg-amber-950/95 border-amber-500/40 text-amber-200",
+        info: "bg-slate-900/95 border-slate-700 text-slate-200"
+      };
+      const dotStyles = {
+        success: "bg-emerald-400",
+        error: "bg-rose-400",
+        warning: "bg-amber-400",
+        info: "bg-sky-400"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="mt-1 w-2 h-2 rounded-full shrink-0 ${dotStyles[type] || dotStyles.info}"></span>
+        <span class="leading-relaxed break-words flex-1"></span>
+      `;
+      toast.querySelector("span:last-child").textContent = message;
+
+      el.toastContainer.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-2");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    // Promise timeout wrapper so Realtime DB calls never hang forever
+    function withTimeout(promise, ms = REQUEST_TIMEOUT_MS, label = "Request") {
+      let timer;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`${label} timed out after ${ms / 1000}s. Check your internet, databaseURL, or Realtime Database Rules.`));
+        }, ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+    }
+
+    // iFrame-safe clipboard copy helper
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        console.error("Clipboard copy error:", err);
+      }
+      document.body.removeChild(textarea);
+      return copied;
+    }
+
+    function loadStoredConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_FIREBASE_CONFIG };
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+      } catch {
+        return { ...DEFAULT_FIREBASE_CONFIG };
+      }
+    }
+
+    function populateConfigInputs(cfg) {
+      el.cfgApiKey.value = cfg.apiKey || "";
+      el.cfgAuthDomain.value = cfg.authDomain || "";
+      el.cfgProjectId.value = cfg.projectId || "";
+      el.cfgAppId.value = cfg.appId || "";
+      el.cfgDatabaseURL.value = cfg.databaseURL || "";
+      el.cfgStorageBucket.value = cfg.storageBucket || "";
+      el.cfgMessagingSenderId.value = cfg.messagingSenderId || "";
+      el.cfgMeasurementId.value = cfg.measurementId || "";
+    }
+
+    function readConfigFromInputs() {
+      return {
+        apiKey: el.cfgApiKey.value.trim(),
+        authDomain: el.cfgAuthDomain.value.trim(),
+        projectId: el.cfgProjectId.value.trim() || "rcglorypro",
+        appId: el.cfgAppId.value.trim(),
+        databaseURL: el.cfgDatabaseURL.value.trim(),
+        storageBucket: el.cfgStorageBucket.value.trim(),
+        messagingSenderId: el.cfgMessagingSenderId.value.trim(),
+        measurementId: el.cfgMeasurementId.value.trim()
+      };
+    }
+
+    function parseRawConfigSnippet(rawText) {
+      const keys = [
+        "apiKey",
+        "authDomain",
+        "databaseURL",
+        "projectId",
+        "storageBucket",
+        "messagingSenderId",
+        "appId",
+        "measurementId"
+      ];
+      const extracted = {};
+      for (const key of keys) {
+        const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = rawText.match(regex);
+        if (match && match[1]) {
+          extracted[key] = match[1].trim();
+        }
+      }
+      return extracted;
+    }
+
+    function formatFirebaseError(err) {
+      const code = err?.code || "";
+      const map = {
+        "auth/invalid-credential": "Invalid email or password. Please check your admin credentials.",
+        "auth/user-not-found": "No admin account found with this email.",
+        "auth/wrong-password": "Incorrect password. Please try again.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/too-many-requests": "Too many failed attempts. Please wait a moment and try again.",
+        "auth/network-request-failed": "Network error. Check your internet connection.",
+        "PERMISSION_DENIED": "Permission Denied! Check your Firebase Realtime Database Rules for app_config/update."
+      };
+      if (map[code]) return map[code];
+      if ((err?.message || "").includes("PERMISSION_DENIED")) return map["PERMISSION_DENIED"];
+      return err?.message || "An unexpected error occurred.";
+    }
+
+    // =========================================================================
+    // 4. UI STATE HELPERS (Live Badge, Toggle, Mobile Tabs, Preview)
+    // =========================================================================
+    function setLiveBadgeState(state, labelText) {
+      el.liveStatusText.textContent = labelText;
+
+      // Reset classes
+      el.liveStatusBadge.className = "flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-bold tracking-wide transition-all";
+      el.liveStatusPing.classList.add("hidden");
+
+      if (state === "active") {
+        el.liveStatusBadge.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-300");
+        el.liveStatusCore.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400";
+        el.liveStatusPing.classList.remove("hidden");
+      } else if (state === "off") {
+        el.liveStatusBadge.classList.add("border-rose-500/35", "bg-rose-500/10", "text-rose-300");
+        el.liveStatusCore.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-400";
+      } else if (state === "error") {
+        el.liveStatusBadge.classList.add("border-amber-500/40", "bg-amber-500/10", "text-amber-300");
+        el.liveStatusCore.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400";
+      } else {
+        el.liveStatusBadge.classList.add("border-slate-700/80", "bg-slate-900/90", "text-slate-300");
+        el.liveStatusCore.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500";
+      }
+    }
+
+    function setToggleVisual(enabled) {
+      isUpdateEnabled = Boolean(enabled);
+      el.fieldUpdateEnabled.setAttribute("aria-checked", String(isUpdateEnabled));
+
+      if (isUpdateEnabled) {
+        el.fieldUpdateEnabled.classList.remove("bg-slate-700");
+        el.fieldUpdateEnabled.classList.add("bg-emerald-500", "shadow-glow-emerald");
+        el.toggleKnob.classList.remove("translate-x-0");
+        el.toggleKnob.classList.add("translate-x-6");
+      } else {
+        el.fieldUpdateEnabled.classList.remove("bg-emerald-500", "shadow-glow-emerald");
+        el.fieldUpdateEnabled.classList.add("bg-slate-700");
+        el.toggleKnob.classList.remove("translate-x-6");
+        el.toggleKnob.classList.add("translate-x-0");
+      }
+    }
+
+    function buildPayloadFromForm() {
+      const parsedVcode = parseInt(el.fieldVersionCode.value, 10);
+      return {
+        update_enabled: Boolean(isUpdateEnabled),
+        latest_version: String(el.fieldLatestVersion.value || "").trim(),
+        version_code: Number.isNaN(parsedVcode) ? 1 : parsedVcode,
+        update_url: String(el.fieldUpdateUrl.value || "").trim(),
+        title: String(el.fieldTitle.value || "").trim(),
+        message: String(el.fieldMessage.value || "").trim()
+      };
+    }
+
+    function populateForm(data) {
+      const merged = { ...DEFAULT_UPDATE_PAYLOAD, ...(data || {}) };
+      setToggleVisual(Boolean(merged.update_enabled));
+      el.fieldLatestVersion.value = merged.latest_version ?? "1.1.0";
+      el.fieldVersionCode.value = Number.isFinite(Number(merged.version_code)) ? parseInt(merged.version_code, 10) : 2;
+      el.fieldUpdateUrl.value = merged.update_url ?? "https://t.me/rcglorypro";
+      el.fieldTitle.value = merged.title ?? "New Update Available";
+      el.fieldMessage.value = merged.message ?? "";
+      syncLivePreview();
+    }
+
+    function syncLivePreview() {
+      const payload = buildPayloadFromForm();
+
+      // Update Version Code hint & warning if <= 1
+      if (payload.version_code <= 1) {
+        el.vcodeHint.innerHTML = `<span class="text-amber-400 font-semibold">Warning:</span> Must be &gt; 1 to trigger update on APK versionCode 1.`;
+      } else {
+        el.vcodeHint.innerHTML = `Triggers update on APKs with <code class="font-mono text-slate-300">versionCode &lt; ${payload.version_code}</code>.`;
+      }
+
+      // Update Test Link button href
+      el.btnTestUrl.href = payload.update_url || "#";
+
+      // Update Phone Mockup Dialog fields
+      el.previewTitle.textContent = payload.title || "New Update Available";
+      el.previewVersion.textContent = payload.latest_version || "1.0.0";
+      el.previewVcode.textContent = String(payload.version_code);
+      el.previewMessage.textContent = payload.message || "A new version of RC Glory Pro is available.";
+
+      // Display clean host/path preview under button
+      try {
+        const urlObj = new URL(payload.update_url);
+        el.previewUrlHost.textContent = `${urlObj.host}${urlObj.pathname !== "/" ? urlObj.pathname : ""}`;
+      } catch {
+        el.previewUrlHost.textContent = payload.update_url || "Invalid URL";
+      }
+
+      // Toggle Active vs Disabled preview state
+      if (payload.update_enabled) {
+        el.previewDialogActive.classList.remove("hidden");
+        el.previewDialogOff.classList.add("hidden");
+        el.previewStatePill.textContent = "FORCE ACTIVE";
+        el.previewStatePill.className = "px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+      } else {
+        el.previewDialogActive.classList.add("hidden");
+        el.previewDialogOff.classList.remove("hidden");
+        el.previewStatePill.textContent = "FORCE OFF";
+        el.previewStatePill.className = "px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+      }
+
+      // Update Live JSON Preview
+      el.jsonPreviewCode.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    // Mobile Tab Switcher (Editor vs Preview) — Desktop (lg+) always shows both
+    function setMobileTab(tab) {
+      const activeClasses = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-glow-gold transition cursor-pointer";
+      const inactiveClasses = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer";
+
+      if (tab === "preview") {
+        el.panelEditor.classList.add("hidden", "lg:block");
+        el.panelPreview.classList.remove("hidden");
+        el.panelPreview.classList.add("flex");
+        el.tabBtnPreview.className = activeClasses;
+        el.tabBtnEditor.className = inactiveClasses;
+      } else {
+        el.panelEditor.classList.remove("hidden");
+        el.panelPreview.classList.add("hidden");
+        el.panelPreview.classList.remove("flex");
+        el.tabBtnEditor.className = activeClasses;
+        el.tabBtnPreview.className = inactiveClasses;
+      }
+    }
+
+    // =========================================================================
+    // 5. FIREBASE INITIALIZATION, AUTH GATE & REALTIME DATABASE SYNC
+    // =========================================================================
+    async function initFirebase(config) {
+      // Clean up any existing listeners or app instances before re-initializing
+      if (unsubscribeRtdb) {
+        unsubscribeRtdb();
+        unsubscribeRtdb = null;
+      }
+      if (unsubscribeAuth) {
+        unsubscribeAuth();
+        unsubscribeAuth = null;
+      }
+      if (getApps().length > 0) {
+        try {
+          await deleteApp(firebaseApp || getApps()[0]);
+        } catch (err) {
+          console.warn("Previous Firebase app cleanup warning:", err);
+        }
+      }
+
+      try {
+        firebaseApp = initializeApp(config);
+        auth = getAuth(firebaseApp);
+        rtdb = getDatabase(firebaseApp);
+
+        el.headerProjectId.textContent = config.projectId || "rcglorypro";
+        el.loginProjectId.textContent = config.projectId || "rcglorypro";
+
+        // Safety fallback in case Firebase Auth takes too long to resolve
+        const splashTimeout = setTimeout(() => {
+          if (!el.authLoadingScreen.classList.contains("hidden")) {
+            el.authLoadingScreen.classList.add("hidden");
+            el.loginScreen.classList.remove("hidden");
+          }
+        }, 6000);
+
+        // Listen to Auth State (Dashboard & Realtime DB only activate AFTER sign-in)
+        unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+          clearTimeout(splashTimeout);
+          currentUser = user;
+          updateAuthUI(user);
+        });
+      } catch (err) {
+        console.error("Firebase initialization error:", err);
+        el.authLoadingScreen.classList.add("hidden");
+        el.loginScreen.classList.remove("hidden");
+        setLiveBadgeState("error", "CONFIG ERROR");
+        showToast(`Firebase Init Error: ${err.message}`, "error");
+      }
+    }
+
+    function updateAuthUI(user) {
+      el.authLoadingScreen.classList.add("hidden");
+
+      if (user) {
+        // Authenticated: Show Admin Dashboard, Hide Login Page
+        el.loginScreen.classList.add("hidden");
+        el.adminDashboard.classList.remove("hidden");
+        el.headerAdminEmail.textContent = user.email || "Admin";
+        el.authErrorBox.classList.add("hidden");
+
+        // Attach Realtime DB listener only for authenticated admins
+        if (!unsubscribeRtdb) {
+          attachRealtimeDbListener();
+        }
+      } else {
+        // Signed Out: Hide Dashboard, Show Dedicated Login Page
+        el.adminDashboard.classList.add("hidden");
+        el.loginScreen.classList.remove("hidden");
+        setLiveBadgeState("connecting", "SIGNED OUT");
+
+        if (unsubscribeRtdb) {
+          unsubscribeRtdb();
+          unsubscribeRtdb = null;
+        }
+      }
+    }
+
+    function attachRealtimeDbListener() {
+      if (!rtdb) return;
+      setLiveBadgeState("connecting", "SYNCING RTDB...");
+      const updateRef = ref(rtdb, RTDB_PATH);
+
+      unsubscribeRtdb = onValue(
+        updateRef,
+        (snapshot) => {
+          const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          el.lastSyncedLabel.textContent = `Synced ${nowStr}`;
+
+          if (snapshot.exists()) {
+            const data = snapshot.val();
+            populateForm(data);
+            if (data.update_enabled) {
+              setLiveBadgeState("active", "FORCE UPDATE: ACTIVE");
+            } else {
+              setLiveBadgeState("off", "FORCE UPDATE: OFF");
+            }
+          } else {
+            populateForm(DEFAULT_UPDATE_PAYLOAD);
+            setLiveBadgeState("off", "NOT INITIALIZED");
+            showToast("No data at app_config/update yet. Click 'Save & Push Update' to initialize.", "warning");
+          }
+        },
+        (error) => {
+          console.error("Realtime DB listener error:", error);
+          setLiveBadgeState("error", "RTDB ERROR");
+          showToast(formatFirebaseError(error), "error");
+        }
+      );
+    }
+
+    async function manualSyncFromRtdb() {
+      if (!rtdb) return;
+      el.btnSyncRtdb.disabled = true;
+      el.syncIcon.classList.add("animate-spin");
+
+      try {
+        const snapshot = await withTimeout(
+          get(ref(rtdb, RTDB_PATH)),
+          REQUEST_TIMEOUT_MS,
+          "Realtime DB sync"
+        );
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        el.lastSyncedLabel.textContent = `Synced ${nowStr}`;
+
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          populateForm(data);
+          setLiveBadgeState(
+            data.update_enabled ? "active" : "off",
+            data.update_enabled ? "FORCE UPDATE: ACTIVE" : "FORCE UPDATE: OFF"
+          );
+          showToast("Synced latest config from Realtime Database.", "success");
+        } else {
+          showToast("No record exists at app_config/update yet.", "warning");
+        }
+      } catch (err) {
+        console.error("Manual RTDB sync error:", err);
+        showToast(formatFirebaseError(err), "error");
+      } finally {
+        el.btnSyncRtdb.disabled = false;
+        el.syncIcon.classList.remove("animate-spin");
+      }
+    }
+
+    async function pushUpdateToRtdb(e) {
+      e.preventDefault();
+      if (!rtdb || !currentUser) {
+        showToast("Please sign in as an admin first.", "error");
+        return;
+      }
+
+      const payload = buildPayloadFromForm();
+
+      // Basic validation
+      if (!payload.latest_version) {
+        showToast("Latest Version Name is required.", "warning");
+        return;
+      }
+      if (!Number.isInteger(payload.version_code) || payload.version_code < 1) {
+        showToast("Version Code must be a positive integer.", "warning");
+        return;
+      }
+      if (!payload.update_url) {
+        showToast("Update Download URL is required.", "warning");
+        return;
+      }
+
+      el.btnSavePush.disabled = true;
+      el.btnSaveSpinner.classList.remove("hidden");
+      el.btnSaveText.textContent = "Pushing to Realtime DB...";
+
+      try {
+        await withTimeout(
+          set(ref(rtdb, RTDB_PATH), payload),
+          REQUEST_TIMEOUT_MS,
+          "Push to Realtime DB"
+        );
+
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        el.lastSyncedLabel.textContent = `Pushed ${nowStr}`;
+        setLiveBadgeState(
+          payload.update_enabled ? "active" : "off",
+          payload.update_enabled ? "FORCE UPDATE: ACTIVE" : "FORCE UPDATE: OFF"
+        );
+        showToast(
+          payload.update_enabled
+            ? `Force Update v${payload.latest_version} (Build ${payload.version_code}) is now LIVE!`
+            : "Update settings saved (Force Update is OFF).",
+          "success"
+        );
+      } catch (err) {
+        console.error("Realtime DB push error:", err);
+        showToast(formatFirebaseError(err), "error");
+      } finally {
+        el.btnSavePush.disabled = false;
+        el.btnSaveSpinner.classList.add("hidden");
+        el.btnSaveText.textContent = "Save & Push Update";
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+
+    // Password Visibility Toggle on Login Page
+    el.btnTogglePassword.addEventListener("click", () => {
+      const isHidden = el.authPassword.type === "password";
+      el.authPassword.type = isHidden ? "text" : "password";
+      el.iconEyeOpen.classList.toggle("hidden", isHidden);
+      el.iconEyeClosed.classList.toggle("hidden", !isHidden);
+    });
+
+    // Admin Sign In
+    el.authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) {
+        showToast("Firebase Auth is not initialized. Check your Config.", "error");
+        return;
+      }
+
+      const email = el.authEmail.value.trim();
+      const password = el.authPassword.value;
+
+      el.authErrorBox.classList.add("hidden");
+      el.btnSignin.disabled = true;
+      el.btnSigninSpinner.classList.remove("hidden");
+      el.btnSigninText.textContent = "Signing in...";
+
+      try {
+        await withTimeout(
+          signInWithEmailAndPassword(auth, email, password),
+          REQUEST_TIMEOUT_MS,
+          "Admin Sign-In"
+        );
+        el.authPassword.value = "";
+        showToast("Welcome back! Signed in as Admin.", "success");
+      } catch (err) {
+        console.error("Sign-in error:", err);
+        const msg = formatFirebaseError(err);
+        el.authErrorBox.textContent = msg;
+        el.authErrorBox.classList.remove("hidden");
+        showToast(msg, "error");
+      } finally {
+        el.btnSignin.disabled = false;
+        el.btnSigninSpinner.classList.add("hidden");
+        el.btnSigninText.textContent = "Sign In to Admin Panel";
+      }
+    });
+
+    // Admin Sign Out (Desktop & Mobile buttons)
+    async function handleSignOut() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        showToast("Signed out successfully.", "info");
+      } catch (err) {
+        showToast(`Sign out error: ${err.message}`, "error");
+      }
+    }
+    el.btnHeaderSignout.addEventListener("click", handleSignOut);
+    el.btnMobileSignout.addEventListener("click", handleSignOut);
+
+    // Config Modal Open / Close
+    el.btnToggleConfig.addEventListener("click", () => el.configSection.classList.remove("hidden"));
+    el.btnLoginConfig.addEventListener("click", () => el.configSection.classList.remove("hidden"));
+    el.btnCloseConfig.addEventListener("click", () => el.configSection.classList.add("hidden"));
+    el.configSection.addEventListener("click", (e) => {
+      if (e.target === el.configSection) el.configSection.classList.add("hidden");
+    });
+
+    // Config Snippet Parse, Save & Reset
+    el.btnParseSnippet.addEventListener("click", () => {
+      const raw = el.cfgRawPaste.value.trim();
+      if (!raw) {
+        showToast("Paste a Firebase config snippet first.", "warning");
+        return;
+      }
+      const extracted = parseRawConfigSnippet(raw);
+      const count = Object.keys(extracted).length;
+      if (count === 0) {
+        showToast("Could not detect any Firebase config keys in snippet.", "error");
+        return;
+      }
+      populateConfigInputs({ ...readConfigFromInputs(), ...extracted });
+      showToast(`Parsed and filled ${count} config fields.`, "success");
+    });
+
+    el.btnSaveConfig.addEventListener("click", async () => {
+      const newCfg = readConfigFromInputs();
+      if (!newCfg.apiKey || !newCfg.projectId || !newCfg.databaseURL) {
+        showToast("apiKey, projectId, and databaseURL are required.", "warning");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newCfg));
+      el.configSection.classList.add("hidden");
+      showToast("Config saved! Reconnecting to Firebase...", "info");
+      await initFirebase(newCfg);
+    });
+
+    el.btnResetConfig.addEventListener("click", async () => {
+      localStorage.removeItem(STORAGE_KEY);
+      populateConfigInputs(DEFAULT_FIREBASE_CONFIG);
+      el.cfgRawPaste.value = "";
+      el.configSection.classList.add("hidden");
+      showToast("Reset to default rcglorypro config.", "info");
+      await initFirebase(DEFAULT_FIREBASE_CONFIG);
+    });
+
+    // Mobile Tab Switcher
+    el.tabBtnEditor.addEventListener("click", () => setMobileTab("editor"));
+    el.tabBtnPreview.addEventListener("click", () => setMobileTab("preview"));
+
+    // Form Controls & Instant Live Preview
+    el.fieldUpdateEnabled.addEventListener("click", () => {
+      setToggleVisual(!isUpdateEnabled);
+      syncLivePreview();
+    });
+
+    el.btnVcodeMinus.addEventListener("click", () => {
+      const current = parseInt(el.fieldVersionCode.value, 10) || 1;
+      el.fieldVersionCode.value = Math.max(1, current - 1);
+      syncLivePreview();
+    });
+
+    el.btnVcodePlus.addEventListener("click", () => {
+      const current = parseInt(el.fieldVersionCode.value, 10) || 1;
+      el.fieldVersionCode.value = current + 1;
+      syncLivePreview();
+    });
+
+    [
+      el.fieldLatestVersion,
+      el.fieldVersionCode,
+      el.fieldUpdateUrl,
+      el.fieldTitle,
+      el.fieldMessage
+    ].forEach((input) => {
+      input.addEventListener("input", syncLivePreview);
+    });
+
+    el.btnSyncRtdb.addEventListener("click", manualSyncFromRtdb);
+    el.updateForm.addEventListener("submit", pushUpdateToRtdb);
+
+    // JSON Preview Drawer & Copy
+    el.btnToggleJson.addEventListener("click", () => {
+      const isHidden = el.jsonPreviewBody.classList.toggle("hidden");
+      el.jsonChevron.classList.toggle("rotate-180", !isHidden);
+    });
+
+    el.btnCopyJson.addEventListener("click", () => {
+      const ok = copyTextToClipboard(el.jsonPreviewCode.textContent);
+      showToast(ok ? "JSON payload copied to clipboard!" : "Could not copy JSON.", ok ? "success" : "error");
+    });
+
+    // =========================================================================
+    // 7. BOOTSTRAP APPLICATION
+    // =========================================================================
+    const initialConfig = loadStoredConfig();
+    populateConfigInputs(initialConfig);
+    populateForm(DEFAULT_UPDATE_PAYLOAD);
+    initFirebase(initialConfig);
+  </script>
+</body>
+</html>

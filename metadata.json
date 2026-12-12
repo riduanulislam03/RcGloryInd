@@ -1,0 +1,6 @@
+{
+  "name": "RC Glory Pro",
+  "description": "Self-hosted on-device RC Glory Pro guild automation and low-latency network booster with persistent background execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

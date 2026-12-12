@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">RC Glory Pro</string>
+    <string name="brand_title">RC Glory Pro</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="host_active">Local Host Active</string>
+    <string name="host_paused">Local Host Idle</string>
+    <string name="speed_boost_label">VPS Speed Boost</string>
+    <string name="launch_new_guild">Launch New Guild</string>
+    <string name="launch_guild_btn">LAUNCH GUILD</string>
+    <string name="label_server">Server</string>
+    <string name="label_guild_id">Guild ID</string>
+    <string name="label_squads">Squads (1–13)</string>
+    <string name="placeholder_guild_id">Enter numeric Clan ID</string>
+    <string name="nav_sync_desc">Bot notifications and glory activity</string>
+    <string name="nav_overview_desc">About RC Glory Pro and developer links</string>
+    <string name="nav_logs_desc">View live host logs</string>
+    <string name="notif_channel_name">RC Glory Pro Local Host</string>
+    <string name="notif_channel_desc">Keeps local RC Glory Pro squad workers and low-latency network sockets active in the background.</string>
+    <string name="action_pause_all">Pause All</string>
+    <string name="action_resume_all">Resume All</string>
+    <string name="action_stop_host">Stop Host</string>
+    <string name="action_show_popup">Popup</string>
+    <string name="bg_permission_title">Background Execution Needed</string>
+    <string name="bg_permission_desc">Allow unrestricted background battery so bots keep running when you switch apps.</string>
+    <string name="bg_permission_allow">Allow</string>
+    <string name="overlay_permission_title">Floating Popup Permission Needed</string>
+    <string name="overlay_permission_desc">Allow display over other apps so the floating control popup starts automatically when you leave the app and keeps matches running at full speed.</string>
+    <string name="overlay_permission_allow">Allow Popup</string>
+</resources>
